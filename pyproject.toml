@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semilabel"
+version = "0.1.0"
+description = "Semi-automatic segmentation labelling: label a few images by hand, fine-tune SAM 2, label the rest with one click, export to six segmentation formats (COCO, YOLO-seg, PNG masks, LabelMe)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pillow",
+    "scipy",
+    "scikit-image",
+    "torch>=2.6,<2.12",  # SAM 2 does not load with newer PyTorch (README, Manual install)
+    # SAM 2 is installed from source: pip install git+https://github.com/facebookresearch/sam2.git
+]
+
+[project.urls]
+Homepage = "https://github.com/Howard159357/semilabel"
+Documentation = "https://github.com/Howard159357/semilabel#readme"
+Issues = "https://github.com/Howard159357/semilabel/issues"
+
+[project.optional-dependencies]
+dev = ["pytest", "pyyaml"]
+
+[project.scripts]
+semilabel = "semilabel.server:main"
+semilabel-download = "semilabel.checkpoints:main"
+semilabel-demo = "semilabel.synth:main"
+semilabel-bench = "semilabel.bench:main"
+semilabel-export = "semilabel.export:main"
+semilabel-carinthia = "semilabel.carinthia:main"
+
+[tool.setuptools]
+packages = ["semilabel", "semilabel.static"]
+
+[tool.setuptools.package-data]
+"semilabel.static" = ["*.html", "*.js", "*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

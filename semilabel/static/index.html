@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SemiLabel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 19'%3E%3Crect x='0' y='0' width='4' height='4' rx='1' fill='%232f7de6' opacity='0.2'/%3E%3Crect x='5' y='0' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='10' y='0' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='15' y='0' width='4' height='4' rx='1' fill='%232f7de6' opacity='0.2'/%3E%3Crect x='0' y='5' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='5' y='5' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='10' y='5' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='15' y='5' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='0' y='10' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='5' y='10' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='10' y='10' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='15' y='10' width='4' height='4' rx='1' fill='%232f7de6' opacity='0.2'/%3E%3Crect x='0' y='15' width='4' height='4' rx='1' fill='%232f7de6' opacity='0.2'/%3E%3Crect x='5' y='15' width='4' height='4' rx='1' fill='%232f7de6'/%3E%3Crect x='10' y='15' width='4' height='4' rx='1' fill='%232f7de6' opacity='0.2'/%3E%3Crect x='15' y='15' width='4' height='4' rx='1' fill='%232f7de6' opacity='0.2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/theme.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo" title="About SemiLabel: version, licence, help"></span><span class="word" title="About SemiLabel: version, licence, help">Semi<b>Label</b></span><span id="projName" class="proj"></span></div>
+  <div class="field">
+    <span>Set</span>
+    <select id="setSel" title="Annotation set = one labelling pass. Compare sets in Stats."></select>
+    <button id="addSet" class="icon" title="New annotation set">+</button>
+    <button id="delSet" class="icon" title="Remove this annotation set (moved to the removed folder)">✕</button>
+  </div>
+  <div class="field">
+    <button id="btnCheck" class="icon chk none" title="System check: not run yet">–</button>
+    <button id="btnAI" class="aibtn" title="AI settings: SAM 2 checkpoint, AI assist on or off, GPU or CPU"><span class="dot"></span><span id="aiLabel">AI</span></button>
+  </div>
+  <div class="field">
+    <span>Model</span>
+    <select id="modelSel" title="Which SAM 2 decoder answers your clicks"></select>
+    <button id="delModel" class="icon" title="Remove this fine-tuned model (moved to the removed folder)">✕</button>
+    <button id="btnFinetune" title="Train the decoder on the objects you have labelled">Fine-tune…</button>
+  </div>
+  <span class="spacer"></span>
+  <span id="notice" class="notice" hidden></span>
+  <button id="ftChip" class="ftchip" hidden></button>
+  <span id="saveState" class="savestate" hidden></span>
+  <span id="timer" class="timer" title="Active time on this image"></span>
+  <button id="btnStats">Stats</button>
+  <button id="btnExport" class="primary">Export…</button>
+  <button id="btnHelp" class="icon" title="Keyboard shortcuts (?)">?</button>
+</header>
+
+<main>
+  <aside id="left">
+    <div class="panel-title"><span>Images</span> <span id="imgCount" class="count"></span>
+      <button id="hideLeft" class="icon small" title="Hide this panel (L)">‹</button></div>
+    <div id="imgProgress" title="Images marked done in this set"><i></i></div>
+    <div class="filter-row">
+      <input id="imgFilter" type="search" placeholder="Filter by name…" autocomplete="off">
+      <label class="chip" title="Show only images not yet marked done in this set"><input type="checkbox" id="todoOnly" hidden><span>To do</span></label>
+    </div>
+    <ul id="imgList"></ul>
+    <label class="upload">+ Add images<input id="fileInput" type="file" accept="image/*,.tif,.tiff" multiple hidden></label>
+  </aside>
+
+  <nav id="tools">
+    <button data-tool="click" title="Click: left = add to object, right = remove from object (C)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.7" class="fill"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg><span>Click</span><kbd>C</kbd></button>
+    <button data-tool="box" title="Box: drag around the object (B)">
+      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5" stroke-dasharray="3.2 2.6"/></svg><span>Box</span><kbd>B</kbd></button>
+    <span class="sep"></span>
+    <button data-tool="polygon" title="Polygon: click the outline, Enter to close (P)">
+      <svg viewBox="0 0 24 24"><path d="M12 3.5l8 6-3 10H7l-3-10z"/></svg><span>Polygon</span><kbd>P</kbd></button>
+    <button data-tool="brush" title="Brush: paint, right button erases (R)">
+      <svg viewBox="0 0 24 24"><path d="M19.5 3.5c1 1 1 2 0 3L11 15l-2.5-2.5 8-8.5c1-1 2-1 3-.5z"/><path d="M8 13.5c-2.5 0-4 1.500-4 4 0 1.200-.5 2-1.500 2.500 3.500 1 7-.5 7-4"/></svg><span>Brush</span><kbd>R</kbd></button>
+    <span class="sep"></span>
+    <button data-tool="select" title="Select an object or pan the image (V)">
+      <svg viewBox="0 0 24 24"><path d="M6 3l12 9-5.200 1 3 6-2.300 1.100-3-6L6 17z"/></svg><span>Select</span><kbd>V</kbd></button>
+    <span class="spacer"></span>
+    <button id="btnFit" title="Fit the image to the window (0)">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fit</span><kbd>0</kbd></button>
+  </nav>
+
+  <section id="stage">
+    <div id="opts">
+      <button id="showLeft" class="icon" title="Show the image list (L)" hidden>›</button>
+      <button id="curClass" class="curclass" title="Class of the next object. Click to change, press 1–9, or / to find a class by name."><i></i><span></span></button>
+      <label class="switch" title="Every left click becomes an accepted object (Q)"><input type="checkbox" id="oneClick"><span>One-click</span></label>
+      <label class="range" id="brushWrap" title="Brush size in image pixels ([ and ] change it)"><svg class="ri" viewBox="0 0 24 24"><path d="M19.5 3.5c1 1 1 2 0 3L11 15l-2.5-2.5 8-8.5c1-1 2-1 3-.5z"/><path d="M8 13.5c-2.5 0-4 1.500-4 4 0 1.200-.5 2-1.500 2.500 3.500 1 7-.5 7-4"/></svg><span class="rl">Brush</span> <input type="range" id="brushSize" min="1" max="60" value="8"><span id="brushVal">8</span></label>
+      <label class="range" title="Mask opacity: how strongly the masks are drawn over the image. Display only; saved masks do not change."><svg class="ri" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path class="fill" d="M12 4a8 8 0 0 0 0 16z"/></svg><span class="rl">Mask opacity</span> <input type="range" id="opacity" min="0" max="100" value="55"></label>
+      <label class="switch" id="gtWrap" title="Outline the reference masks from the project's gt folder over the image, to compare with your labels (G). Display only."><input type="checkbox" id="showGt"><span>Reference</span></label>
+      <span class="objbtns">
+        <button id="btnCancel" title="Discard the current object (Esc)">Cancel</button>
+        <button id="btnAccept" class="primary" title="Accept the current object (Enter or Space)">Accept ⏎</button>
+      </span>
+    </div>
+    <div id="canvasWrap">
+      <canvas id="cv"></canvas>
+      <div id="empty" hidden>
+        <h2>No images yet</h2>
+        <p>Drop image files anywhere in this window, or copy them into the project's <code>images</code> folder and reload.</p>
+      </div>
+      <div id="toast" hidden></div>
+    </div>
+    <footer>
+      <span id="hint"></span>
+      <span id="status"></span>
+      <button id="btnPrev" class="icon" title="Previous image (A)">◀</button>
+      <button id="btnDone" class="primary" title="Mark this image done and go to the next (F)">Done → next</button>
+      <button id="btnNext" class="icon" title="Next image (D)">▶</button>
+    </footer>
+  </section>
+
+  <aside id="right">
+    <div class="panel-title"><span>Classes</span> <button id="addClass" class="icon small" title="Add a class">+</button></div>
+    <input id="classFind" type="search" placeholder="Find a class  ( / )" spellcheck="false" autocomplete="off" title="Type a class name or id, Enter to choose, Esc to close" hidden>
+    <ul id="classList"></ul>
+    <div class="panel-title"><span>Objects</span> <span id="objCount" class="count"></span></div>
+    <ul id="objList"></ul>
+    <div class="panel-foot">
+      <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="btnRedo" title="Redo (Ctrl+Y)">Redo</button>
+      <span class="spacer"></span>
+      <button id="btnClear" class="danger" title="Delete every object on this image">Clear</button>
+    </div>
+  </aside>
+</main>
+
+<dialog id="dlg"><form method="dialog"><div id="dlgBody"></div></form></dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>

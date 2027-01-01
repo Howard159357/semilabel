@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# projects created by the tool (images, annotations, fine-tuned weights, exports)
+/projects/
+/demo_project/
+/my_project/
+/carinthia_project/
+/sim_project/
+/sim_demo/
+/frames/
+/targets.json
+.pytest_tmp/
+*.pt
+
+# recordings made with tools/sim_operator.mjs
+/video_out/
+/release_review/
+
+# made by install.py
+/.venv/
+/weights/
